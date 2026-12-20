@@ -1,0 +1,10 @@
+export { TopNav } from './TopNav';
+export { Hero } from './Hero';
+export { FactsStrip } from './FactsStrip';
+export { Work } from './Work';
+export { TextTicker } from './TextTicker';
+export { Experience } from './Experience';
+export { Skills } from './Skills';
+export { About } from './About';
+export { Contact } from './Contact';
+export { Footer } from './Footer';
