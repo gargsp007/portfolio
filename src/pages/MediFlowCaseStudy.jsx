@@ -140,11 +140,13 @@ export function MediFlowCaseStudy() {
             />
             <MetaRow label="Stack" className="border-ink/25" value={meta.stack} />
             <MetaRow label="Team" className="border-ink/25" value={meta.team} />
-            <MetaRow
-              label="Period"
-              className="border-ink/25"
-              value={meta.period}
-            />
+            {meta.period ? (
+              <MetaRow
+                label="Period"
+                className="border-ink/25"
+                value={meta.period}
+              />
+            ) : null}
             {showLinksRow && (
               <MetaRow
                 label="Links"
@@ -411,51 +413,53 @@ export function MediFlowCaseStudy() {
             </section>
 
             {/* 8b. Challenges */}
-            <section id="challenges" className="scroll-mt-24 space-y-6">
-              <div className="label">07 / CHALLENGES AND SOLUTIONS</div>
-              <div className="divide-y divide-rule border-t border-b border-rule">
-                {challenges.map((entry, idx) => (
-                  <motion.div
-                    key={entry.id}
-                    initial={reduced ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={VIEWPORT}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : {
-                            duration: DURATION.base,
-                            delay: idx * STAGGER.rows,
-                            ease: EASE,
-                          }
-                    }
-                    className="py-6 space-y-4"
-                  >
-                    <div className="label">Entry 0{idx + 1}</div>
-                    <dl className="m-0 space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                        <dt className="sm:col-span-3 label">Problem</dt>
-                        <dd className="sm:col-span-9 m-0">
-                          <PendingValue value={entry.problem} />
-                        </dd>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                        <dt className="sm:col-span-3 label">What I tried</dt>
-                        <dd className="sm:col-span-9 m-0">
-                          <PendingValue value={entry.tried} />
-                        </dd>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                        <dt className="sm:col-span-3 label">What worked</dt>
-                        <dd className="sm:col-span-9 m-0">
-                          <PendingValue value={entry.worked} />
-                        </dd>
-                      </div>
-                    </dl>
-                  </motion.div>
-                ))}
-              </div>
-            </section>
+            {challenges.length > 0 && (
+              <section id="challenges" className="scroll-mt-24 space-y-6">
+                <div className="label">07 / CHALLENGES AND SOLUTIONS</div>
+                <div className="divide-y divide-rule border-t border-b border-rule">
+                  {challenges.map((entry, idx) => (
+                    <motion.div
+                      key={entry.id}
+                      initial={reduced ? false : { opacity: 0, y: 12 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={VIEWPORT}
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : {
+                              duration: DURATION.base,
+                              delay: idx * STAGGER.rows,
+                              ease: EASE,
+                            }
+                      }
+                      className="py-6 space-y-4"
+                    >
+                      <div className="label">Entry 0{idx + 1}</div>
+                      <dl className="m-0 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                          <dt className="sm:col-span-3 label">Problem</dt>
+                          <dd className="sm:col-span-9 m-0">
+                            <PendingValue value={entry.problem} />
+                          </dd>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                          <dt className="sm:col-span-3 label">What I tried</dt>
+                          <dd className="sm:col-span-9 m-0">
+                            <PendingValue value={entry.tried} />
+                          </dd>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                          <dt className="sm:col-span-3 label">What worked</dt>
+                          <dd className="sm:col-span-9 m-0">
+                            <PendingValue value={entry.worked} />
+                          </dd>
+                        </div>
+                      </dl>
+                    </motion.div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* 8c. What I'd Change */}
             <section id="changes" className="scroll-mt-24 space-y-4">

@@ -54,12 +54,18 @@ export function Experience() {
           <span className="font-semibold">
             {entry.organization}, {city}
           </span>{' '}
-          · {entry.mode} ·{' '}
-          {isPending(entry.datesAndDuration) ? (
-            <PendingInline text={entry.datesAndDuration} />
-          ) : (
-            entry.datesAndDuration
-          )}
+          · {entry.mode}
+          {entry.datesAndDuration ? (
+            <>
+              {' '}
+              ·{' '}
+              {isPending(entry.datesAndDuration) ? (
+                <PendingInline text={entry.datesAndDuration} />
+              ) : (
+                entry.datesAndDuration
+              )}
+            </>
+          ) : null}
         </p>
       </Reveal>
 

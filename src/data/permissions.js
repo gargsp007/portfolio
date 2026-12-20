@@ -7,9 +7,11 @@ import { SAMPLE_MODE } from './config';
 const basePermissions = {
   verified: false,
   isSample: false,
-  placeholderNotice: 'PLACEHOLDER DATA. Replace with real permissions.',
+  placeholderNotice:
+    'Illustrative role-permission overview; exact production rules are withheld.',
   sampleNotice: 'Sample permissions, replace with the real matrix',
-  enforcementCaption: '[PENDING: describe middleware]',
+  enforcementCaption:
+    'Role-based access control across six hospital roles (detailed middleware rules withheld).',
   actions: ['view', 'create', 'edit', 'delete'],
   roles: [
     'Super Admin',

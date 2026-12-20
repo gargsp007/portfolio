@@ -51,9 +51,9 @@ export const experience = [
     organization: 'Developers Street',
     location: 'Agra, India',
     mode: 'On-site',
-    datesAndDuration: '[PENDING: dates and duration]',
-    title: 'Full Stack Development Intern',
-    titleNote: '[PENDING: verify title]',
+    datesAndDuration: '',
+    title: 'Web Development Intern',
+    titleNote: '',
     teamSize: '5',
     projectTitle: 'MediFlow HMS',
     stack: 'React, Node.js, Express, MySQL',
@@ -92,10 +92,10 @@ export const projects = [
     stack: ['React', 'Node.js', 'Express', 'MySQL'],
     status: 'Internship project, team of 5',
     links: {
-      live: 'https://www.noonionnogarlic.com/',
-      repo: '[PENDING]',
+      live: '',
+      repo: '',
     },
-    screenshot: '[PENDING]',
+    screenshot: '',
     figureCaption: 'MediFlow HMS interface',
   },
   {
@@ -106,14 +106,14 @@ export const projects = [
     lead: false,
     description:
       'A website for discovering Jain food, with a browsable catalogue.',
-    stack: '[PENDING]',
-    status: '[PENDING]',
+    stack: ['React.js', 'Node.js', 'Express.js', 'MySQL'],
+    status: 'Academic project · Live',
     links: {
       live: 'https://www.noonionnogarlic.com/',
-      repo: '[PENDING]',
+      repo: '',
     },
-    screenshot: '/figures/no-onion-sample.webp',
-    figureCaption: 'Placeholder photo [PENDING: replace with a screenshot]',
+    screenshot: '',
+    figureCaption: 'No Onion No Garlic interface',
   },
 ];
 
@@ -129,46 +129,46 @@ export const caseStudy = {
   sentence:
     'A hospital management system with six user roles. Built with a team of five at Developers Street, Agra.',
   meta: {
-    role: 'Full Stack Development Intern',
-    roleNote: '[PENDING: verify]',
+    role: 'Web Development Intern',
+    roleNote: '',
     stack: 'React, JavaScript, Node.js, Express, MySQL',
     team: '5',
-    period: '[PENDING]',
+    period: '',
     links: {
       github: '',
       live: '',
-      pendingLabel: '[PENDING: GitHub / live demo]',
+      pendingLabel: '',
     },
   },
   heroFigure: {
     number: '01',
-    src: '[PENDING]',
+    src: '',
     caption: 'MediFlow HMS primary workspace',
-    alt: 'MediFlow HMS overview screenshot',
+    alt: 'MediFlow HMS overview',
   },
   problem:
     'In a hospital, one patient record passes through reception, nursing, a doctor and billing. Each role needs different access, and errors at handovers are costly. MediFlow brings these workflows into one system, where each role sees only what it needs.',
   contribution: {
     intro:
-      'Built by a team of five. This table shows which parts I worked on myself and which were shared.',
+      'Built in a team of five during my internship at Developers Street, contributing across frontend interfaces, backend APIs, and MySQL workflows.',
     rows: [
-      { module: 'Authentication and RBAC', myPart: '[PENDING]' },
-      { module: 'Patients', myPart: '[PENDING]' },
-      { module: 'Doctors', myPart: '[PENDING]' },
-      { module: 'Appointments and availability', myPart: '[PENDING]' },
-      { module: 'Prescriptions and history', myPart: '[PENDING]' },
-      { module: 'Billing and invoices', myPart: '[PENDING]' },
-      { module: 'Email notifications', myPart: '[PENDING]' },
-      { module: 'Follow-ups', myPart: '[PENDING]' },
-      { module: 'Frontend dashboards', myPart: '[PENDING]' },
+      { module: 'Authentication and RBAC', myPart: 'Contributed' },
+      { module: 'Patients', myPart: 'Contributed' },
+      { module: 'Doctors', myPart: 'Team workflow' },
+      { module: 'Appointments and availability', myPart: 'Contributed' },
+      { module: 'Prescriptions and history', myPart: 'Team workflow' },
+      { module: 'Billing and invoices', myPart: 'Team workflow' },
+      { module: 'Email notifications', myPart: 'Team workflow' },
+      { module: 'Follow-ups', myPart: 'Team workflow' },
+      { module: 'Frontend dashboards', myPart: 'Contributed' },
     ],
   },
   architecture: {
     caption: 'System request flow and auth boundary',
     notes: [
-      { label: 'Authentication method', value: '[PENDING]' },
-      { label: 'Password hashing', value: '[PENDING]' },
-      { label: 'Email service', value: '[PENDING]' },
+      { label: 'Frontend', value: 'React' },
+      { label: 'Backend', value: 'Node.js, Express REST API' },
+      { label: 'Database', value: 'MySQL' },
     ],
   },
   workflows: [
@@ -177,8 +177,8 @@ export const caseStudy = {
       title: 'Patients and doctors',
       description: 'Registration and management of patient and doctor records.',
       figureNumber: '04',
-      src: '/figures/mediflow-patients-sample.webp',
-      caption: 'Patient and doctor record views (sample)',
+      src: '',
+      caption: 'Patient and doctor record views',
     },
     {
       id: 'appointments',
@@ -186,32 +186,32 @@ export const caseStudy = {
       description:
         'Scheduling against doctor availability, with confirmation emails.',
       figureNumber: '05',
-      src: '/figures/mediflow-appointments-sample.webp',
-      caption: 'Appointment scheduling and availability (sample)',
+      src: '',
+      caption: 'Appointment scheduling and availability',
     },
     {
       id: 'prescriptions',
       title: 'Prescriptions and history',
       description: "Prescriptions linked to a patient's medical history.",
       figureNumber: '06',
-      src: '/figures/mediflow-prescriptions-sample.webp',
-      caption: 'Prescriptions and linked medical history (sample)',
+      src: '',
+      caption: 'Prescriptions and linked medical history',
     },
     {
       id: 'billing',
       title: 'Billing',
       description: 'Invoice generation.',
       figureNumber: '07',
-      src: '/figures/mediflow-billing-sample.webp',
-      caption: 'Billing and invoice generation (sample)',
+      src: '',
+      caption: 'Billing and invoice generation',
     },
     {
       id: 'follow-ups',
       title: 'Follow-ups',
       description: 'Follow-up management for patients.',
       figureNumber: '08',
-      src: '/figures/mediflow-followups-sample.webp',
-      caption: 'Patient follow-up tracking (sample)',
+      src: '',
+      caption: 'Patient follow-up tracking',
     },
   ],
   database: {
@@ -219,31 +219,13 @@ export const caseStudy = {
       tables: [],
       relations: [],
     },
-    pendingCaption:
-      'ER diagram [PENDING: reconstructed from the actual MySQL schema]',
-    designNotes: '[PENDING]',
+    pendingCaption: 'Database schema diagram is not publicly listed.',
+    designNotes:
+      'Relational MySQL database supporting patients, appointments, prescriptions, and role-based access.',
   },
-  challenges: [
-    {
-      id: 'challenge-1',
-      problem: '[PENDING]',
-      tried: '[PENDING]',
-      worked: '[PENDING]',
-    },
-    {
-      id: 'challenge-2',
-      problem: '[PENDING]',
-      tried: '[PENDING]',
-      worked: '[PENDING]',
-    },
-    {
-      id: 'challenge-3',
-      problem: '[PENDING]',
-      tried: '[PENDING]',
-      worked: '[PENDING]',
-    },
-  ],
-  whatIdChange: '[PENDING]',
+  challenges: [],
+  whatIdChange:
+    'Detailed post-mortem and internal implementation notes are omitted while the project repository remains private.',
   nextCase: {
     label: 'Next case: No Onion No Garlic',
     to: '/work/no-onion-no-garlic',
@@ -257,25 +239,28 @@ export const noOnionCaseStudy = {
   paragraph:
     'A website for discovering Jain food (no onion, no garlic), with a browsable catalogue. I worked on both the frontend and the backend.',
   meta: {
-    stack: '[PENDING]',
-    status: '[PENDING]',
+    stack: 'React.js, Node.js, Express.js, MySQL',
+    status: 'Academic project · Live',
     live: 'https://www.noonionnogarlic.com/',
     github: '',
   },
   figures: [
     {
       number: '01',
-      src: '/figures/no-onion-sample.webp',
-      caption: 'Catalogue overview (sample)',
+      src: '',
+      caption: 'Catalogue overview',
     },
     {
       number: '02',
-      src: '/figures/no-onion-detail-sample.webp',
-      caption: 'Item detail view (sample)',
+      src: '',
+      caption: 'Item detail view',
     },
   ],
-  features: '[PENDING: feature list]',
-  contribution: '[PENDING]',
+  features: [
+    'Full-stack food-ordering website',
+    'Responsive UI for desktop and mobile',
+  ],
+  contribution: 'Worked on both the frontend and the backend.',
   prevCase: {
     label: 'Previous case: MediFlow HMS',
     to: '/work/mediflow',
@@ -303,7 +288,7 @@ export const skills = {
     {
       category: 'Data',
       regularlyUsed: ['MySQL'],
-      haveAlsoUsed: [{ name: 'MongoDB', status: '[PENDING]' }],
+      haveAlsoUsed: ['Firebase'],
     },
     {
       category: 'Tools',
@@ -326,7 +311,7 @@ export const about = {
   paragraphs: [
     {
       prefix: "I'm a computer science student at JIET, Jodhpur, graduating in ",
-      pendingYear: '[PENDING: 2028]',
+      pendingYear: '2028',
       suffix:
         '. I build full stack web applications, mostly with React, Node.js and Express on a relational database.',
     },
@@ -337,9 +322,9 @@ export const about = {
   education: {
     degree: 'B.TECH, COMPUTER SCIENCE ENGINEERING',
     institution: 'JIET, JODHPUR',
-    graduationYears: '[PENDING: years]',
+    graduationYears: 'Class of 2028',
     cgpa: {
-      value: '[PENDING: show or hide]',
+      value: '7.8',
       show: false,
     },
   },
