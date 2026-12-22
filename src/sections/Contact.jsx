@@ -41,7 +41,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="w-full bg-coral text-ink py-[clamp(72px,10vw,140px)]"
+      className="w-full bg-coral text-ink pt-[clamp(72px,10vw,140px)] pb-[clamp(60px,8vw,116px)]"
     >
       <div className="editorial-container text-left">
         <div className="label text-ink">05 / CONTACT</div>
@@ -143,7 +143,9 @@ export function Contact() {
             to="/contact"
             className="min-h-[48px] inline-flex items-center font-sans text-[17px] text-ink text-wipe-link focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4"
           >
-            More ways to reach me
+            <span className="underline decoration-ink decoration-1 underline-offset-4">
+              More ways to reach me
+            </span>
           </Link>
         </div>
       </div>
