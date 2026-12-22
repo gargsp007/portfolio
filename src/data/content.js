@@ -95,7 +95,7 @@ export const projects = [
       live: '',
       repo: '',
     },
-    screenshot: '',
+    screenshot: '/figures/mediflow-hero.webp',
     figureCaption: 'MediFlow HMS interface',
   },
   {
@@ -112,7 +112,7 @@ export const projects = [
       live: 'https://www.noonionnogarlic.com/',
       repo: '',
     },
-    screenshot: '',
+    screenshot: '/figures/no-onion-hero.webp',
     figureCaption: 'No Onion No Garlic interface',
   },
 ];
@@ -142,7 +142,7 @@ export const caseStudy = {
   },
   heroFigure: {
     number: '01',
-    src: '',
+    src: '/figures/mediflow-hero.webp',
     caption: 'MediFlow HMS primary workspace',
     alt: 'MediFlow HMS overview',
   },
@@ -247,12 +247,12 @@ export const noOnionCaseStudy = {
   figures: [
     {
       number: '01',
-      src: '',
+      src: '/figures/no-onion-hero.webp',
       caption: 'Catalogue overview',
     },
     {
       number: '02',
-      src: '',
+      src: '/figures/no-onion-detail.webp',
       caption: 'Item detail view',
     },
   ],

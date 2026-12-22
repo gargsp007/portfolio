@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
 import { DURATION, EASE, STAGGER, VIEWPORT, useMotionLevel } from '../lib/motion';
+import { useLoaderReady } from '../lib/revealController';
 
 /**
  * Splits text into accessible words that rise once from an overflow mask.
@@ -12,6 +13,7 @@ export function SplitWords({
   className = '',
 }) {
   const motionLevel = useMotionLevel();
+  const loaderReady = useLoaderReady();
   const ref = useRef(null);
   const inView = useInView(ref, VIEWPORT);
   const words = text.split(/\s+/).filter(Boolean);
@@ -31,7 +33,7 @@ export function SplitWords({
             <motion.span
               className="inline-block"
               initial={{ y: '110%' }}
-              animate={inView ? { y: '0%' } : { y: '110%' }}
+              animate={loaderReady && inView ? { y: '0%' } : { y: '110%' }}
               transition={{
                 duration: DURATION.base,
                 delay: delay + idx * STAGGER.words,

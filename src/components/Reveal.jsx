@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
 import { DURATION, EASE, VIEWPORT, useMotionLevel } from '../lib/motion';
+import { useLoaderReady } from '../lib/revealController';
 
 /**
  * Text reveal: opacity + translateY once on scroll.
@@ -11,13 +12,15 @@ import { DURATION, EASE, VIEWPORT, useMotionLevel } from '../lib/motion';
 export function Reveal({ children, delay = 0, y = 20, className = '' }) {
   const ref = useRef(null);
   const motionLevel = useMotionLevel();
+  const loaderReady = useLoaderReady();
   const inView = useInView(ref, VIEWPORT);
   const [passedOrVisible, setPassedOrVisible] = useState(false);
 
   useEffect(() => {
+    if (!loaderReady) return undefined;
     if (inView || motionLevel === 'none') {
       setPassedOrVisible(true);
-      return;
+      return undefined;
     }
     const check = () => {
       const el = ref.current;
@@ -29,14 +32,18 @@ export function Reveal({ children, delay = 0, y = 20, className = '' }) {
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
-  }, [inView, motionLevel]);
+    window.addEventListener('reveal:refresh', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('reveal:refresh', check);
+    };
+  }, [inView, motionLevel, loaderReady]);
 
   if (motionLevel === 'none') {
     return <div className={className}>{children}</div>;
   }
 
-  const visible = inView || passedOrVisible;
+  const visible = loaderReady && (inView || passedOrVisible);
 
   return (
     <motion.div

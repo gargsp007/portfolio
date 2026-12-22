@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { motion, MotionConfig } from 'motion/react';
 import Lenis from 'lenis';
@@ -23,6 +23,7 @@ import { ContactPage } from './pages/ContactPage';
 import { caseStudy, hero, noOnionCaseStudy } from './data/sampleContent';
 import { SAMPLE_MODE } from './data/config';
 import { EASE } from './lib/motion';
+import { isLoaderDone } from './lib/revealController';
 
 const EDITORIAL_EASE = EASE;
 
@@ -141,6 +142,9 @@ export default function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
     window.__lenis = lenis;
+    if (!isLoaderDone()) {
+      lenis.stop();
+    }
 
     let rafId = 0;
     const raf = (time) => {
@@ -156,9 +160,16 @@ export default function App() {
     };
   }, []);
 
+  const isFirstRenderRef = useRef(true);
+  const suppressInitialLoaderWipe =
+    isFirstRenderRef.current &&
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('has-loader');
   const suppressWipe =
-    typeof window !== 'undefined' && Boolean(window.__suppressNextRouteWipe);
+    suppressInitialLoaderWipe ||
+    (typeof window !== 'undefined' && Boolean(window.__suppressNextRouteWipe));
   useEffect(() => {
+    isFirstRenderRef.current = false;
     if (typeof window !== 'undefined' && window.__suppressNextRouteWipe) {
       window.__suppressNextRouteWipe = false;
     }

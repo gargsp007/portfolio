@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
 import { DURATION, EASE, useMotionLevel } from '../lib/motion';
+import { useLoaderReady } from '../lib/revealController';
 
 /**
  * ImageFrame — bottom-to-top clip-path reveal over slow duration (900ms),
@@ -18,6 +19,7 @@ export function ImageFrame({
 }) {
   const ref = useRef(null);
   const motionLevel = useMotionLevel();
+  const loaderReady = useLoaderReady();
   const inView = useInView(ref, { once: true, amount: 'some' });
   const nearViewport = useInView(ref, { margin: '200px 0px' });
   const [passedOrVisible, setPassedOrVisible] = useState(false);
@@ -25,9 +27,10 @@ export function ImageFrame({
   const [wipeDone, setWipeDone] = useState(false);
 
   useEffect(() => {
+    if (!loaderReady) return undefined;
     if (inView || immediate || motionLevel === 'none') {
       setPassedOrVisible(true);
-      return;
+      return undefined;
     }
     const check = () => {
       const el = ref.current;
@@ -39,10 +42,15 @@ export function ImageFrame({
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
-  }, [inView, immediate, motionLevel]);
+    window.addEventListener('reveal:refresh', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('reveal:refresh', check);
+    };
+  }, [inView, immediate, motionLevel, loaderReady]);
 
-  const visible = motionLevel === 'none' || immediate || inView || passedOrVisible;
+  const visible =
+    motionLevel === 'none' || (loaderReady && (immediate || inView || passedOrVisible));
   const scaleDisabled = disableScale || !scrub || motionLevel === 'none';
 
   useEffect(() => {

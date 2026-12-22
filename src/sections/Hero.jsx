@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { hero, site } from '../data/sampleContent';
 import { SAMPLE_MODE } from '../data/config';
 import { DURATION, EASE, useMotionLevel } from '../lib/motion';
+import { useLoaderReady } from '../lib/revealController';
 import { NAV_LINKS } from './TopNav';
 
 const EDITORIAL_EASE = EASE;
@@ -65,6 +66,8 @@ function HeroFanCard({ scrollYProgress, maxSpread, children }) {
 export function Hero() {
   const motionLevel = useMotionLevel();
   const reduced = motionLevel === 'none';
+  const loaderReady = useLoaderReady();
+  const introActive = reduced || loaderReady;
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -133,13 +136,14 @@ export function Hero() {
       setIntroDone(true);
       return undefined;
     }
+    if (!loaderReady) return undefined;
     const fanTimer = window.setTimeout(() => setFannedOut(true), 300);
     const doneTimer = window.setTimeout(() => setIntroDone(true), 1200);
     return () => {
       window.clearTimeout(fanTimer);
       window.clearTimeout(doneTimer);
     };
-  }, [reduced]);
+  }, [reduced, loaderReady]);
 
   useEffect(() => {
     if (activeIndex === null) return undefined;
@@ -451,7 +455,7 @@ export function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 initial={reduced ? { y: 0 } : { y: '100%' }}
-                animate={{ y: 0 }}
+                animate={introActive ? { y: 0 } : { y: '100%' }}
                 transition={
                   reduced
                     ? { duration: 0 }
@@ -465,7 +469,7 @@ export function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 initial={reduced ? { y: 0 } : { y: '100%' }}
-                animate={{ y: 0 }}
+                animate={introActive ? { y: 0 } : { y: '100%' }}
                 transition={
                   reduced
                     ? { duration: 0 }
@@ -482,7 +486,7 @@ export function Hero() {
         {/* 3. Small lines (16px below headline, centered) */}
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={introActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           transition={
             reduced
               ? { duration: 0 }
@@ -511,7 +515,7 @@ export function Hero() {
               ref={sparshWordRef}
               aria-hidden="true"
               initial={reduced ? false : { opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={introActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }}
               transition={
                 reduced
                   ? { duration: 0 }
@@ -526,7 +530,7 @@ export function Hero() {
               ref={gargWordRef}
               aria-hidden="true"
               initial={reduced ? false : { opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={introActive ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }}
               transition={
                 reduced
                   ? { duration: 0 }
@@ -541,7 +545,7 @@ export function Hero() {
 
           <motion.div
             initial={reduced ? false : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
+            animate={introActive ? { scaleX: 1 } : { scaleX: 0 }}
             transition={
               reduced
                 ? { duration: 0 }
@@ -673,7 +677,7 @@ export function Hero() {
               }
             }}
             initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={
               reduced
                 ? { duration: 0 }
@@ -693,7 +697,7 @@ export function Hero() {
           {showResumeBtn && (
             <motion.div
               initial={reduced ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={introActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
               transition={
                 reduced
                   ? { duration: 0 }
@@ -722,7 +726,7 @@ export function Hero() {
         {/* Merged 3-part Nav Row */}
         <motion.header
           initial={reduced ? { opacity: 1 } : { opacity: 0 }}
-          animate={{ opacity: 1 }}
+          animate={introActive ? { opacity: 1 } : { opacity: 0 }}
           transition={
             reduced
               ? { duration: 0 }
@@ -777,7 +781,7 @@ export function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 initial={reduced ? { y: 0 } : { y: '100%' }}
-                animate={{ y: 0 }}
+                animate={introActive ? { y: 0 } : { y: '100%' }}
                 transition={
                   reduced
                     ? { duration: 0 }
@@ -791,7 +795,7 @@ export function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 initial={reduced ? { y: 0 } : { y: '100%' }}
-                animate={{ y: 0 }}
+                animate={introActive ? { y: 0 } : { y: '100%' }}
                 transition={
                   reduced
                     ? { duration: 0 }
@@ -814,7 +818,7 @@ export function Hero() {
             <motion.div
               aria-hidden="true"
               initial={reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={introActive ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }}
               transition={
                 reduced
                   ? { duration: 0 }
@@ -928,7 +932,7 @@ export function Hero() {
             <motion.div
               aria-hidden="true"
               initial={reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={introActive ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }}
               transition={
                 reduced
                   ? { duration: 0 }

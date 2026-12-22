@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
 import { DURATION, EASE, STAGGER, VIEWPORT, useMotionLevel } from '../lib/motion';
+import { useLoaderReady } from '../lib/revealController';
 
 /**
  * Splits a heading into measured visual lines (or words when mode="words"),
@@ -19,6 +20,7 @@ export function SplitLines({
 }) {
   const plainText = text || (typeof children === 'string' ? children : '');
   const motionLevel = useMotionLevel();
+  const loaderReady = useLoaderReady();
   const containerRef = useRef(null);
   const measureRef = useRef(null);
   const inView = useInView(containerRef, VIEWPORT);
@@ -90,7 +92,8 @@ export function SplitLines({
     };
   }, [measureLines, mode, motionLevel]);
 
-  const shouldReveal = motionLevel === 'none' || immediate || inView || hasPlayed;
+  const shouldReveal =
+    motionLevel === 'none' || (loaderReady && (immediate || inView || hasPlayed));
 
   useEffect(() => {
     if (shouldReveal && !hasPlayed) {
