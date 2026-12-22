@@ -48,6 +48,8 @@
     </script>
     <script>
       (function () {
+        window.__VITE_DEV__ = false;
+        window.__ENABLE_LOADER__ = true;
         var html = document.documentElement;
         var reduced =
           window.matchMedia &&
@@ -68,8 +70,6 @@
         ];
         var isKnown = knownRoutes.indexOf(path) !== -1;
         var hasHash = Boolean(window.location.hash);
-        var scrollRestored =
-          (window.scrollY || html.scrollTop || 0) > 0;
         var navEntries =
           window.performance && window.performance.getEntriesByType
             ? window.performance.getEntriesByType('navigation')
@@ -85,27 +85,54 @@
           storageFailed = true;
         }
 
-        var shouldSkip =
-          reduced ||
-          loaderParam === '0' ||
-          !isKnown ||
-          hasHash ||
-          scrollRestored ||
-          isBackForward ||
-          (loaderParam !== '1' && (seen || (storageFailed && path !== '/')));
+        var skipReason = null;
+        if (!window.__ENABLE_LOADER__ && loaderParam !== '1') {
+          skipReason = 'ENABLE_LOADER=false';
+        } else if (reduced) {
+          skipReason = 'prefers-reduced-motion';
+        } else if (loaderParam === '0') {
+          skipReason = 'query ?loader=0';
+        } else if (!isKnown) {
+          skipReason = '404 route';
+        } else if (hasHash) {
+          skipReason = 'URL hash';
+        } else if (isBackForward) {
+          skipReason = 'back/forward navigation';
+        } else if (loaderParam !== '1' && !window.__VITE_DEV__) {
+          if (seen) {
+            skipReason = 'sessionStorage sg-loader-seen';
+          } else if (storageFailed && path !== '/') {
+            skipReason = 'storage blocked on non-home route';
+          }
+        }
 
-        if (shouldSkip) {
+        window.__loaderSkipReason = skipReason;
+        window.__loaderPerf = {};
+        window.__loaderMark = function (name) {
+          if (window.__loaderPerf[name] !== undefined) return;
+          var t = window.performance ? Math.round(window.performance.now()) : 0;
+          window.__loaderPerf[name] = t;
+          try {
+            window.performance.mark(name);
+          } catch (e) {}
+        };
+
+        if (skipReason) {
+          window.loaderActive = false;
           html.classList.add('loader-done');
         } else {
+          window.loaderActive = true;
           window.__loaderStartTime = window.performance
             ? window.performance.now()
             : Date.now();
+          window.__loaderMark('loader-first-paint');
           html.classList.add('has-loader');
         }
 
         window.addEventListener('pageshow', function (event) {
           if (event.persisted) {
-            html.classList.remove('has-loader', 'loader-js-active');
+            window.loaderActive = false;
+            html.classList.remove('has-loader', 'loader-js-active', 'is-loader-wiping');
             html.classList.add('loader-done');
             var el = document.getElementById('loader');
             if (el) el.remove();
@@ -117,6 +144,10 @@
       })();
     </script>
     <style>
+      html.has-loader,
+      html.has-loader body {
+        background-color: #F5F2EA;
+      }
       html:not(.has-loader) #loader {
         display: none !important;
       }
@@ -138,19 +169,63 @@
         box-sizing: border-box;
         position: fixed;
         inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100svh;
+        height: 100dvh;
         z-index: 9999;
-        background-color: #E8553A;
+        background: transparent;
+        pointer-events: auto;
+      }
+      .loader-sand {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background-color: #E9E3D4;
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .loader-sand.is-wiping {
+        clip-path: inset(0 0 100% 0);
+        pointer-events: none;
+        will-change: clip-path;
+      }
+      .loader-front {
+        box-sizing: border-box;
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        background-color: #F5F2EA;
         color: #1A1916;
-        padding: 24px 20px 40px;
+        padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         clip-path: inset(0 0 0 0);
-        transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1);
       }
-      #loader.is-wiping {
+      .loader-front.is-wiping {
         clip-path: inset(0 0 100% 0);
         pointer-events: none;
+        will-change: clip-path;
+      }
+      .loader-edge {
+        display: none;
+        opacity: 0;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 6px;
+        background-color: #E8553A;
+        box-sizing: border-box;
+        pointer-events: none;
+        transform: translateY(0);
+        transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      .loader-front.is-wiping .loader-edge {
+        transform: translateY(-100dvh);
       }
       .sr-only-loader {
         position: absolute;
@@ -168,15 +243,10 @@
         justify-content: space-between;
         align-items: baseline;
         gap: 16px;
-        opacity: 0;
-        transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      #loader.is-labels-in .loader-top {
-        opacity: 1;
+        transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       #loader.is-exiting .loader-top {
         opacity: 0;
-        transition-duration: 200ms;
       }
       .loader-label {
         font-family: var(--font-label, "Geist Variable", "Hanken Grotesk", sans-serif);
@@ -186,10 +256,42 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: #1A1916;
+        opacity: 0;
+        transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .loader-label-left {
+        transform: translateX(-20px);
+      }
+      .loader-label-right {
+        transform: translateX(20px);
+      }
+      #loader.is-chars-in .loader-label {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .loader-bottom {
+        width: 100%;
       }
       .loader-name-wrap {
         width: 100%;
         text-align: left;
+      }
+      .loader-hairline {
+        width: 100%;
+        height: 1px;
+        margin-top: 14px;
+        background-color: rgba(26, 25, 22, 0.28);
+        transform-origin: left center;
+        transform: scaleX(0);
+        opacity: 1;
+        transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms, opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #loader.is-chars-in .loader-hairline {
+        transform: scaleX(1);
+      }
+      #loader.is-exiting .loader-hairline {
+        opacity: 0;
+        transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       }
       .loader-name-desktop,
       .loader-name-mobile-line {
@@ -211,13 +313,13 @@
         display: inline-block;
         overflow: hidden;
         vertical-align: bottom;
-        padding-bottom: 0.04em;
-        margin-bottom: -0.04em;
+        padding-bottom: 0.22em;
+        margin-bottom: -0.22em;
       }
       .loader-char {
         display: inline-block;
         transform: translateY(110%);
-        transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
         will-change: transform;
       }
       #loader.is-chars-in .loader-char {
@@ -229,6 +331,9 @@
       @media (max-width: 767px) {
         .loader-label {
           font-size: 12px;
+        }
+        .loader-edge {
+          height: 5px;
         }
         .loader-name-desktop {
           display: none;
@@ -255,24 +360,122 @@
   <body>
     <div id="loader" role="status" aria-live="polite">
       <span id="loader-status" class="sr-only-loader">Loading</span>
-      <div class="loader-top" aria-hidden="true">
-        <span class="loader-label">PORTFOLIO, 2026</span>
-        <span class="loader-label">JODHPUR, INDIA</span>
-      </div>
-      <div class="loader-name-wrap" aria-hidden="true">
-        <div class="loader-name-desktop">
-          <span class="loader-mask"><span class="loader-char" style="transition-delay:0ms">S</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:35ms">p</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:70ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:105ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:140ms">s</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:175ms">h</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:210ms">&nbsp;</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:245ms">G</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:280ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:315ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:350ms">g</span></span>
+      <div id="loader-sand" class="loader-sand" aria-hidden="true"></div>
+      <div id="loader-front" class="loader-front" aria-hidden="true">
+        <div class="loader-top">
+          <span class="loader-label loader-label-left">PORTFOLIO, 2026</span>
+          <span class="loader-label loader-label-right">JODHPUR, INDIA</span>
         </div>
-        <div class="loader-name-mobile">
-          <div class="loader-name-mobile-line">
-            <span class="loader-mask"><span class="loader-char" style="transition-delay:0ms">S</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:35ms">p</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:70ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:105ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:140ms">s</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:175ms">h</span></span>
+        <div class="loader-bottom">
+          <div class="loader-name-wrap">
+            <div class="loader-name-desktop">
+              <span class="loader-mask"><span class="loader-char" style="transition-delay:0ms">S</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:30ms">p</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:60ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:90ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:120ms">s</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:150ms">h</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:180ms">&nbsp;</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:210ms">G</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:240ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:270ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:300ms">g</span></span>
+            </div>
+            <div class="loader-name-mobile">
+              <div class="loader-name-mobile-line">
+                <span class="loader-mask"><span class="loader-char" style="transition-delay:0ms">S</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:30ms">p</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:60ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:90ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:120ms">s</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:150ms">h</span></span>
+              </div>
+              <div class="loader-name-mobile-line">
+                <span class="loader-mask"><span class="loader-char" style="transition-delay:180ms">G</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:210ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:240ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:270ms">g</span></span>
+              </div>
+            </div>
           </div>
-          <div class="loader-name-mobile-line">
-            <span class="loader-mask"><span class="loader-char" style="transition-delay:210ms">G</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:245ms">a</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:280ms">r</span></span><span class="loader-mask"><span class="loader-char" style="transition-delay:315ms">g</span></span>
-          </div>
+          <div class="loader-hairline"></div>
         </div>
       </div>
     </div>
+    <script>
+      (function () {
+        var html = document.documentElement;
+        var loader = document.getElementById('loader');
+        var front = document.getElementById('loader-front');
+        var sand = document.getElementById('loader-sand');
+        if (!html.classList.contains('has-loader') || !loader || !front || !sand) {
+          if (loader) loader.remove();
+          return;
+        }
+        html.classList.add('loader-js-active');
+
+        function fitEl(el, maxWidth, opts) {
+          if (!el || maxWidth <= 0) return;
+          var safe = Math.max(0, maxWidth - 2);
+          el.style.fontSize = '100px';
+          var measured = el.getBoundingClientRect().width || el.scrollWidth;
+          if (!measured) return;
+          var fitted = (100 * safe) / measured;
+          if (opts.maxPx) fitted = Math.min(opts.maxPx, fitted);
+          if (opts.minPx) fitted = Math.max(opts.minPx, fitted);
+          var proj = (measured * fitted) / 100;
+          if (proj > safe) fitted = (fitted * safe) / proj;
+          el.style.fontSize = Math.floor(fitted * 10) / 10 + 'px';
+        }
+
+        window.__fitLoaderName = function () {
+          var s = getComputedStyle(front);
+          var inner = Math.max(0, front.clientWidth - (parseFloat(s.paddingLeft) || 20) - (parseFloat(s.paddingRight) || 20));
+          var desk = front.querySelector('.loader-name-desktop');
+          if (desk && getComputedStyle(desk).display !== 'none') {
+            fitEl(desk, inner, { maxPx: window.innerWidth * 0.22, minPx: 40 });
+          }
+          front.querySelectorAll('.loader-name-mobile-line').forEach(function (line) {
+            if (getComputedStyle(line).display !== 'none') {
+              fitEl(line, inner, { minPx: 56 });
+            }
+          });
+        };
+
+        window.__fitLoaderName();
+        requestAnimationFrame(function () {
+          loader.classList.add('is-chars-in');
+          if (window.__loaderMark) window.__loaderMark('name-visible');
+        });
+
+        window.__loaderInlineCapTimer = window.setTimeout(function () {
+          if (typeof window.__triggerLoaderExit === 'function') {
+            window.__triggerLoaderExit();
+            return;
+          }
+          var isMob = window.innerWidth < 768;
+          var sandDelay = isMob ? 250 : 270;
+          var handoffAt = sandDelay + 150;
+          if (window.__loaderMark) window.__loaderMark('exit-start');
+          try { window.sessionStorage.setItem('sg-loader-seen', '1'); } catch (e) {}
+          var statusEl = document.getElementById('loader-status');
+          if (statusEl) statusEl.textContent = 'Loaded';
+          loader.classList.add('is-exiting');
+          window.setTimeout(function () {
+            if (window.__loaderMark) window.__loaderMark('wipe-start');
+            var edge = document.createElement('div');
+            edge.className = 'loader-edge';
+            edge.setAttribute('aria-hidden', 'true');
+            edge.style.display = 'block';
+            edge.style.opacity = '1';
+            front.appendChild(edge);
+            void edge.offsetHeight;
+            front.classList.add('is-wiping');
+          }, 150);
+          window.setTimeout(function () {
+            sand.classList.add('is-wiping');
+          }, sandDelay);
+          window.setTimeout(function () {
+            window.loaderActive = false;
+            var root = document.getElementById('root');
+            if (root) root.removeAttribute('inert');
+            html.classList.add('loader-done');
+            window.dispatchEvent(new CustomEvent('loader:done'));
+          }, handoffAt);
+          window.setTimeout(function () {
+            front.remove();
+          }, 820);
+          window.setTimeout(function () {
+            if (window.__loaderMark) window.__loaderMark('wipe-end');
+            sand.remove();
+            loader.remove();
+            html.classList.remove('has-loader', 'loader-js-active');
+          }, sandDelay + 670);
+        }, Math.max(0, 1800 - ((window.performance ? window.performance.now() : Date.now()) - (window.__loaderStartTime || 0))));
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

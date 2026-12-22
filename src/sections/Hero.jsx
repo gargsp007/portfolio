@@ -5,6 +5,7 @@ import { hero, site } from '../data/sampleContent';
 import { SAMPLE_MODE } from '../data/config';
 import { DURATION, EASE, useMotionLevel } from '../lib/motion';
 import { useLoaderReady } from '../lib/revealController';
+import { reportLoaderPerf } from '../lib/loaderController';
 import { NAV_LINKS } from './TopNav';
 
 const EDITORIAL_EASE = EASE;
@@ -137,8 +138,17 @@ export function Hero() {
       return undefined;
     }
     if (!loaderReady) return undefined;
-    const fanTimer = window.setTimeout(() => setFannedOut(true), 300);
-    const doneTimer = window.setTimeout(() => setIntroDone(true), 1200);
+    if (typeof window.__loaderMark === 'function') {
+      window.__loaderMark('hero-intro-start');
+    }
+    const fanTimer = window.setTimeout(() => setFannedOut(true), 250);
+    const doneTimer = window.setTimeout(() => {
+      setIntroDone(true);
+      if (typeof window.__loaderMark === 'function') {
+        window.__loaderMark('hero-complete');
+      }
+      reportLoaderPerf();
+    }, 800);
     return () => {
       window.clearTimeout(fanTimer);
       window.clearTimeout(doneTimer);
@@ -615,7 +625,9 @@ export function Hero() {
                   aria-label={img.alt}
                   aria-pressed={isActive}
                   onClick={() => handleCardClick(idx)}
+                  initial={reduced ? { opacity: 1 } : { opacity: 0 }}
                   animate={{
+                    opacity: reduced || fannedOut ? 1 : 0,
                     x: targetX,
                     y: targetY,
                     rotate: targetRotate,
@@ -730,7 +742,7 @@ export function Hero() {
           transition={
             reduced
               ? { duration: 0 }
-              : { duration: 0.5, ease: EDITORIAL_EASE }
+              : { duration: 0.25, ease: EDITORIAL_EASE }
           }
           className="relative z-30 flex items-center justify-between gap-4 shrink-0"
         >
@@ -785,7 +797,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 1.0, delay: 0.1, ease: EDITORIAL_EASE }
+                    : { duration: 0.7, delay: 0, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -799,7 +811,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 1.0, delay: 0.25, ease: EDITORIAL_EASE }
+                    : { duration: 0.7, delay: 0.09, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -822,7 +834,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.85, delay: 0.65, ease: EDITORIAL_EASE }
+                  : { duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }
               }
               className="mr-8 lg:mr-12 -translate-y-[8svh] font-display font-light uppercase tracking-[0.02em] text-[min(6vw,9svh)] lg:text-[min(6vw,10svh)] leading-none text-ink text-right select-none shrink-0"
             >
@@ -889,7 +901,9 @@ export function Hero() {
                       onMouseEnter={() => handleCardMouseEnter(idx)}
                       onFocus={() => setActiveIndex(idx)}
                       onClick={() => handleCardClick(idx)}
+                      initial={reduced ? { opacity: 1 } : { opacity: 0 }}
                       animate={{
+                        opacity: reduced || fannedOut ? 1 : 0,
                         x: targetX,
                         y: targetY,
                         rotate: targetRotate,
@@ -899,8 +913,8 @@ export function Hero() {
                         reduced
                           ? { duration: 0 }
                           : {
-                              duration: introDone ? 0.45 : 0.85,
-                              delay: introDone ? 0 : idx * 0.15,
+                              duration: introDone ? 0.45 : 0.6,
+                              delay: introDone ? 0 : idx * 0.09,
                               ease: EDITORIAL_EASE,
                             }
                       }
@@ -936,7 +950,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.85, delay: 0.65, ease: EDITORIAL_EASE }
+                  : { duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }
               }
               className="ml-8 lg:ml-12 -translate-y-[4svh] font-display font-light uppercase tracking-[0.02em] text-[min(6vw,9svh)] lg:text-[min(6vw,10svh)] leading-none text-ink text-left select-none shrink-0"
             >

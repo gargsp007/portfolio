@@ -3,7 +3,7 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { SAMPLE_MODE } from './src/data/config.js';
+import { ENABLE_LOADER, SAMPLE_MODE } from './src/data/config.js';
 
 const buildDate = new Intl.DateTimeFormat('en-US', {
   month: 'long',
@@ -28,9 +28,37 @@ const hasAbout2 = fs.existsSync(
 
 const sampleModeHtmlPlugin = {
   name: 'sample-mode-seo-guard',
-  transformIndexHtml(html) {
-    if (!SAMPLE_MODE) return html;
-    return html.replace(
+  transformIndexHtml(html, ctx) {
+    let out = html
+      .replace('window.__VITE_DEV__ = false;', `window.__VITE_DEV__ = ${Boolean(ctx?.server)};`)
+      .replace('window.__ENABLE_LOADER__ = true;', `window.__ENABLE_LOADER__ = ${Boolean(ENABLE_LOADER)};`);
+
+    if (ctx?.server) {
+      const preloads = [
+        '    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2" />',
+        '    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />',
+      ].join('\n');
+      out = out.replace('</head>', `${preloads}\n  </head>`);
+    } else if (ctx?.bundle) {
+      const fontAssets = Object.keys(ctx.bundle).filter(
+        (file) =>
+          file.endsWith('.woff2') &&
+          (file.includes('bricolage-grotesque-latin-wght-normal') ||
+            file.includes('geist-latin-wght-normal'))
+      );
+      if (fontAssets.length > 0) {
+        const preloads = fontAssets
+          .map(
+            (file) =>
+              `    <link rel="preload" as="font" type="font/woff2" crossorigin href="/${file}" />`
+          )
+          .join('\n');
+        out = out.replace('</head>', `${preloads}\n  </head>`);
+      }
+    }
+
+    if (!SAMPLE_MODE) return out;
+    return out.replace(
       '</head>',
       '    <meta name="robots" content="noindex, nofollow" />\n  </head>'
     );

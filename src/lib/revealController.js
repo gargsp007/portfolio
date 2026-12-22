@@ -14,9 +14,16 @@ let loaderDone =
 const listeners = new Set();
 let failsafeTimer = null;
 
+if (typeof window !== 'undefined') {
+  window.loaderActive = !loaderDone;
+}
+
 function notifyReady() {
   if (loaderDone) return;
   loaderDone = true;
+  if (typeof window !== 'undefined') {
+    window.loaderActive = false;
+  }
   if (failsafeTimer !== null) {
     window.clearTimeout(failsafeTimer);
     failsafeTimer = null;
