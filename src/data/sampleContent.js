@@ -6,6 +6,7 @@ import {
   contact as baseContact,
   experience as baseExperience,
   hero as baseHero,
+  loader as baseLoader,
   noOnionCaseStudy as baseNoOnionCaseStudy,
   plannedWork as basePlannedWork,
   projects as baseProjects,
@@ -301,6 +302,7 @@ const sampleOverrides = {
 
 export const site = mergeSample(baseSite, sampleOverrides.site);
 export const hero = baseHero;
+export const loader = baseLoader;
 export const experience = mergeSample(baseExperience, sampleOverrides.experience);
 export const projects = mergeSample(baseProjects, sampleOverrides.projects);
 export const plannedWork = basePlannedWork;

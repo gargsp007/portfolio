@@ -191,13 +191,14 @@
         will-change: clip-path;
       }
       .loader-front {
+        --loader-pad: clamp(20px, 2vw, 32px);
         box-sizing: border-box;
         position: fixed;
         inset: 0;
         z-index: 2;
         background-color: #F5F2EA;
         color: #1A1916;
-        padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+        padding: var(--loader-pad) var(--loader-pad) calc(var(--loader-pad) + env(safe-area-inset-bottom, 0px));
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -239,6 +240,7 @@
         border: 0;
       }
       .loader-top {
+        position: relative;
         display: flex;
         justify-content: space-between;
         align-items: baseline;
@@ -265,9 +267,20 @@
       .loader-label-right {
         transform: translateX(20px);
       }
-      #loader.is-chars-in .loader-label {
+      .loader-label-center {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #loader.is-chars-in .loader-label-left,
+      #loader.is-chars-in .loader-label-right {
         opacity: 1;
         transform: translateX(0);
+      }
+      #loader.is-chars-in .loader-label-center {
+        opacity: 1;
       }
       .loader-bottom {
         width: 100%;
@@ -313,8 +326,10 @@
         display: inline-block;
         overflow: hidden;
         vertical-align: bottom;
-        padding-bottom: 0.22em;
-        margin-bottom: -0.22em;
+        padding-inline: 0.08em;
+        margin-inline: -0.08em;
+        padding-bottom: 0.24em;
+        margin-bottom: -0.24em;
       }
       .loader-char {
         display: inline-block;
@@ -332,6 +347,9 @@
         .loader-label {
           font-size: 12px;
         }
+        .loader-label-center {
+          display: none !important;
+        }
         .loader-edge {
           height: 5px;
         }
@@ -345,6 +363,7 @@
         }
         .loader-name-mobile-line {
           display: inline-block;
+          line-height: 0.96;
           font-size: clamp(56px, 20vw, 120px);
         }
       }
@@ -364,6 +383,7 @@
       <div id="loader-front" class="loader-front" aria-hidden="true">
         <div class="loader-top">
           <span class="loader-label loader-label-left">PORTFOLIO, 2026</span>
+          <span class="loader-label loader-label-center">Full Stack Developer</span>
           <span class="loader-label loader-label-right">JODHPUR, INDIA</span>
         </div>
         <div class="loader-bottom">
@@ -396,32 +416,106 @@
         }
         html.classList.add('loader-js-active');
 
-        function fitEl(el, maxWidth, opts) {
-          if (!el || maxWidth <= 0) return;
-          var safe = Math.max(0, maxWidth - 2);
-          el.style.fontSize = '100px';
-          var measured = el.getBoundingClientRect().width || el.scrollWidth;
-          if (!measured) return;
-          var fitted = (100 * safe) / measured;
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+
+        function measureInk(text, fontSize, fontFamily, letterSpacingEm) {
+          if (!ctx) return null;
+          ctx.font = '800 ' + fontSize + 'px ' + fontFamily;
+          if ('letterSpacing' in ctx) {
+            ctx.letterSpacing = (letterSpacingEm * fontSize) + 'px';
+          }
+          var m = ctx.measureText(text);
+          var left = m.actualBoundingBoxLeft || 0;
+          var right = m.actualBoundingBoxRight || m.width || 0;
+          var descent = m.actualBoundingBoxDescent || 0;
+          var fontAscent = m.fontBoundingBoxAscent || fontSize * 0.75;
+          var fontDescent = m.fontBoundingBoxDescent || fontSize * 0.25;
+          return {
+            inkWidth: left + right,
+            inkLeftOffset: -left,
+            descent: descent,
+            fontAscent: fontAscent,
+            fontDescent: fontDescent,
+          };
+        }
+
+        function fitLineByInk(el, text, innerWidth, opts) {
+          if (!el || innerWidth <= 0) return null;
+          var cs = getComputedStyle(el);
+          var fontFamily = cs.fontFamily || '"Bricolage Grotesque Variable", system-ui, sans-serif';
+          var refSize = 100;
+          var ref = measureInk(text, refSize, fontFamily, -0.035);
+          if (!ref || !ref.inkWidth) return null;
+
+          var fitted = (refSize * innerWidth) / ref.inkWidth;
           if (opts.maxPx) fitted = Math.min(opts.maxPx, fitted);
           if (opts.minPx) fitted = Math.max(opts.minPx, fitted);
-          var proj = (measured * fitted) / 100;
-          if (proj > safe) fitted = (fitted * safe) / proj;
-          el.style.fontSize = Math.floor(fitted * 10) / 10 + 'px';
+          fitted = Math.floor(fitted * 10) / 10;
+
+          var m = measureInk(text, fitted, fontFamily, -0.035);
+          if (m && m.inkWidth && fitted < (opts.maxPx || 99999) && fitted > (opts.minPx || 0)) {
+            var refined = (fitted * innerWidth) / m.inkWidth;
+            if (opts.maxPx) refined = Math.min(opts.maxPx, refined);
+            if (opts.minPx) refined = Math.max(opts.minPx, refined);
+            fitted = Math.floor(refined * 10) / 10;
+            m = measureInk(text, fitted, fontFamily, -0.035);
+          }
+          el.style.fontSize = fitted + 'px';
+          el.style.marginLeft = (-m.inkLeftOffset).toFixed(2) + 'px';
+          return { fontSize: fitted, lineHeightRatio: parseFloat(cs.lineHeight) / fitted || 0.85, metrics: m };
         }
 
         window.__fitLoaderName = function () {
           var s = getComputedStyle(front);
-          var inner = Math.max(0, front.clientWidth - (parseFloat(s.paddingLeft) || 20) - (parseFloat(s.paddingRight) || 20));
-          var desk = front.querySelector('.loader-name-desktop');
-          if (desk && getComputedStyle(desk).display !== 'none') {
-            fitEl(desk, inner, { maxPx: window.innerWidth * 0.22, minPx: 40 });
-          }
-          front.querySelectorAll('.loader-name-mobile-line').forEach(function (line) {
-            if (getComputedStyle(line).display !== 'none') {
-              fitEl(line, inner, { minPx: 56 });
+          var padL = parseFloat(s.paddingLeft) || 20;
+          var padR = parseFloat(s.paddingRight) || 20;
+          var inner = Math.max(0, front.clientWidth - padL - padR);
+
+          // Check centre label clearance (at least 24px from left & right labels)
+          var leftLbl = front.querySelector('.loader-label-left');
+          var rightLbl = front.querySelector('.loader-label-right');
+          var centerLbl = front.querySelector('.loader-label-center');
+          if (centerLbl && leftLbl && rightLbl && window.innerWidth >= 768) {
+            centerLbl.style.display = '';
+            var lRect = leftLbl.getBoundingClientRect();
+            var rRect = rightLbl.getBoundingClientRect();
+            var cRect = centerLbl.getBoundingClientRect();
+            if (cRect.left - lRect.right < 24 || rRect.left - cRect.right < 24) {
+              centerLbl.style.display = 'none';
             }
-          });
+          }
+
+          var hairline = front.querySelector('.loader-hairline');
+          var desk = front.querySelector('.loader-name-desktop');
+          var lastLineRes = null;
+
+          if (desk && getComputedStyle(desk).display !== 'none') {
+            lastLineRes = fitLineByInk(desk, 'Sparsh Garg', inner, {
+              maxPx: window.innerWidth * 0.22,
+              minPx: 40,
+            });
+          } else {
+            var mobLines = front.querySelectorAll('.loader-name-mobile-line');
+            var texts = ['Sparsh', 'Garg'];
+            mobLines.forEach(function (line, i) {
+              if (getComputedStyle(line).display !== 'none') {
+                lastLineRes = fitLineByInk(line, texts[i] || line.textContent.trim(), inner, {
+                  minPx: 56,
+                });
+              }
+            });
+          }
+
+          if (hairline && lastLineRes && lastLineRes.metrics) {
+            var m = lastLineRes.metrics;
+            var F = lastLineRes.fontSize;
+            var L = lastLineRes.lineHeightRatio;
+            var halfLeading = (L * F - (m.fontAscent + m.fontDescent)) / 2;
+            var boxBottomToInkBottom = (m.fontDescent + halfLeading) - m.descent;
+            var marginTop = Math.round(14 - boxBottomToInkBottom);
+            hairline.style.marginTop = Math.max(4, marginTop) + 'px';
+          }
         };
 
         window.__fitLoaderName();

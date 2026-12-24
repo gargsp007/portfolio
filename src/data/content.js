@@ -15,6 +15,10 @@ export const site = {
   availability: 'Open to internships, remote or on-site',
 };
 
+export const loader = {
+  roleLabel: site.role,
+};
+
 export const hero = {
   eyebrow: '00 / INDEX',
   headline: 'Sparsh Garg',

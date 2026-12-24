@@ -1,4 +1,4 @@
-import { hero } from '../data/sampleContent';
+import { hero, loader as loaderContent } from '../data/sampleContent';
 import { revealController } from './revealController';
 
 export const LOADER_CONFIG = {
@@ -16,7 +16,7 @@ export const LOADER_CONFIG = {
   sandOffsetDesktopMs: 120,
   sandOffsetMobileMs: 100,
   handoffAfterSandStartMs: 150,
-  pageRiseDurationMs: 900,
+  pageRiseDurationMs: 1150,
 };
 
 let started = false;
@@ -119,6 +119,11 @@ export function initOpeningLoader() {
       ? window.__loaderStartTime
       : performance.now();
 
+  const centerLbl = frontEl.querySelector('.loader-label-center');
+  if (centerLbl && loaderContent?.roleLabel) {
+    centerLbl.textContent = loaderContent.roleLabel;
+  }
+
   const fitName = () => {
     if (typeof window.__fitLoaderName === 'function') {
       window.__fitLoaderName();
@@ -130,7 +135,7 @@ export function initOpeningLoader() {
   let resizeTimer = null;
   const onResize = () => {
     if (resizeTimer) window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(fitName, 100);
+    resizeTimer = window.setTimeout(fitName, 150);
   };
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('orientationchange', onResize, { passive: true });

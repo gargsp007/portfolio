@@ -141,14 +141,14 @@ export function Hero() {
     if (typeof window.__loaderMark === 'function') {
       window.__loaderMark('hero-intro-start');
     }
-    const fanTimer = window.setTimeout(() => setFannedOut(true), 250);
+    const fanTimer = window.setTimeout(() => setFannedOut(true), 400);
     const doneTimer = window.setTimeout(() => {
       setIntroDone(true);
       if (typeof window.__loaderMark === 'function') {
         window.__loaderMark('hero-complete');
       }
       reportLoaderPerf();
-    }, 800);
+    }, 1550);
     return () => {
       window.clearTimeout(fanTimer);
       window.clearTimeout(doneTimer);
@@ -469,7 +469,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 0.7, delay: 0, ease: EDITORIAL_EASE }
+                    : { duration: 1.0, delay: 0.06, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -483,7 +483,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 0.7, delay: 0.09, ease: EDITORIAL_EASE }
+                    : { duration: 1.0, delay: 0.18, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -500,7 +500,7 @@ export function Hero() {
           transition={
             reduced
               ? { duration: 0 }
-              : { duration: DURATION.base, delay: 0.12, ease: EDITORIAL_EASE }
+              : { duration: 0.85, delay: 0.24, ease: EDITORIAL_EASE }
           }
           className="mt-4 flex flex-col items-center text-center shrink-0"
         >
@@ -529,7 +529,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: DURATION.base, delay: 0.25, ease: EDITORIAL_EASE }
+                  : { duration: 0.85, delay: 0.42, ease: EDITORIAL_EASE }
               }
               style={{ fontSize: 'var(--masthead-size, 36px)' }}
               className="font-display font-light uppercase tracking-[0.02em] leading-[0.9] whitespace-nowrap overflow-visible text-ink select-none"
@@ -544,7 +544,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: DURATION.base, delay: 0.25, ease: EDITORIAL_EASE }
+                  : { duration: 0.85, delay: 0.42, ease: EDITORIAL_EASE }
               }
               style={{ fontSize: 'var(--masthead-size, 36px)' }}
               className="font-display font-light uppercase tracking-[0.02em] leading-[0.9] whitespace-nowrap overflow-visible text-ink select-none"
@@ -559,7 +559,7 @@ export function Hero() {
             transition={
               reduced
                 ? { duration: 0 }
-                : { duration: DURATION.base, delay: 0.4, ease: EDITORIAL_EASE }
+                : { duration: 0.8, delay: 0.58, ease: EDITORIAL_EASE }
             }
             style={{ originX: 0 }}
             className="mt-[10px] border-t border-[rgba(26,25,22,0.28)] w-full"
@@ -637,8 +637,8 @@ export function Hero() {
                     reduced
                       ? { duration: 0 }
                       : {
-                          duration: introDone ? 0.45 : 0.6,
-                          delay: introDone ? 0 : idx * 0.09,
+                          duration: introDone ? 0.45 : 0.9,
+                          delay: introDone ? 0 : idx * 0.14,
                           ease: EDITORIAL_EASE,
                         }
                   }
@@ -693,7 +693,7 @@ export function Hero() {
             transition={
               reduced
                 ? { duration: 0 }
-                : { duration: DURATION.base, delay: 0.42, ease: EDITORIAL_EASE }
+                : { duration: 0.85, delay: 0.65, ease: EDITORIAL_EASE }
             }
             className={`${
               buttonSizeMode === 'compact'
@@ -713,7 +713,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: DURATION.base, delay: 0.48, ease: EDITORIAL_EASE }
+                  : { duration: 0.85, delay: 0.75, ease: EDITORIAL_EASE }
               }
             >
               <Link
@@ -742,7 +742,7 @@ export function Hero() {
           transition={
             reduced
               ? { duration: 0 }
-              : { duration: 0.25, ease: EDITORIAL_EASE }
+              : { duration: 0.55, ease: EDITORIAL_EASE }
           }
           className="relative z-30 flex items-center justify-between gap-4 shrink-0"
         >
@@ -797,7 +797,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 0.7, delay: 0, ease: EDITORIAL_EASE }
+                    : { duration: 1.05, delay: 0.08, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -811,7 +811,7 @@ export function Hero() {
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { duration: 0.7, delay: 0.09, ease: EDITORIAL_EASE }
+                    : { duration: 1.05, delay: 0.2, ease: EDITORIAL_EASE }
                 }
                 className="block"
               >
@@ -834,7 +834,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }
+                  : { duration: 0.9, delay: 0.7, ease: EDITORIAL_EASE }
               }
               className="mr-8 lg:mr-12 -translate-y-[8svh] font-display font-light uppercase tracking-[0.02em] text-[min(6vw,9svh)] lg:text-[min(6vw,10svh)] leading-none text-ink text-right select-none shrink-0"
             >
@@ -913,8 +913,8 @@ export function Hero() {
                         reduced
                           ? { duration: 0 }
                           : {
-                              duration: introDone ? 0.45 : 0.6,
-                              delay: introDone ? 0 : idx * 0.09,
+                              duration: introDone ? 0.45 : 0.95,
+                              delay: introDone ? 0 : idx * 0.14,
                               ease: EDITORIAL_EASE,
                             }
                       }
@@ -950,7 +950,7 @@ export function Hero() {
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.6, delay: 0.45, ease: EDITORIAL_EASE }
+                  : { duration: 0.9, delay: 0.7, ease: EDITORIAL_EASE }
               }
               className="ml-8 lg:ml-12 -translate-y-[4svh] font-display font-light uppercase tracking-[0.02em] text-[min(6vw,9svh)] lg:text-[min(6vw,10svh)] leading-none text-ink text-left select-none shrink-0"
             >
